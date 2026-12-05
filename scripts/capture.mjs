@@ -14,9 +14,15 @@ const dateOf = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pa
 const timeOf = (date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 const at = (minutesFromNow) => new Date(Date.now() + minutesFromNow * 60000);
 
-const ongoingStart = at(-70);
-const ongoingEnd = new Date();
-ongoingEnd.setHours(23, 59, 0, 0);
+const now = new Date();
+const dayStart = new Date(now);
+dayStart.setHours(0, 0, 0, 0);
+const dayEnd = new Date(now);
+dayEnd.setHours(23, 59, 0, 0);
+let ongoingStart = new Date(now.getTime() - 40 * 60000);
+if (ongoingStart < dayStart) ongoingStart = dayStart;
+let ongoingEnd = new Date(now.getTime() + 25 * 60000);
+if (ongoingEnd > dayEnd) ongoingEnd = dayEnd;
 const nextStart = at(100);
 const nextEnd = at(220);
 const tomorrow = at(24 * 60);
