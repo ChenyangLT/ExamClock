@@ -14,7 +14,6 @@
     "appId": "com.chenyanglt.examclock",
     "productName": "ExamClock",
     "copyright": "Copyright © 2025 ChenyangLT",
-    "electronDist": "node_modules/electron/dist",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -56,6 +55,7 @@
     "build": "electron-vite build",
     "typecheck": "tsc --noEmit",
     "dist": "pnpm build && electron-builder --win nsis --x64",
+    "dist:local": "pnpm build && electron-builder --win nsis --x64 -c.electronDist=node_modules/electron/dist",
     "web:dev": "vite --config vite.web.config.ts",
     "web:build": "vite build --config vite.web.config.ts",
     "capture": "node scripts/capture.mjs"
