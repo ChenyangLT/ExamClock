@@ -1,0 +1,127 @@
+# 考试时钟 · ExamClock
+
+一个给考场大屏用的全屏时钟：左边是联网校准到秒的时间，右边是接下来几场考试，正在考的那场会放大，下面跟着一条会变色的进度条。
+
+Windows 10 / 11 · [下载安装包](https://github.com/ChenyangLT/ExamClock/releases) · [网页演示](https://chenyanglt.github.io/ExamClock/)
+
+![主界面](docs/screenshot-clock.png)
+
+## 功能
+
+- 启动即全屏，左边是很大的时分秒，时间来自 NTP 校时；连不上网时自动退回本机时钟。
+- 右侧按日期列出考试，正在进行的考试放大显示，并给出剩余时间和进度。
+- 进度条按剩余时间变色，默认在剩余 80%、60%、20% 处切换，绿 → 黄 → 红；阈值可在配置里改。
+- 鼠标移到左下角或右下角会出现「最小化」，点一下收起来；右键菜单里有设置（F2）、重新校时、打开配置目录和退出。
+- 字号、动画、作者署名、背景都能在设置里调，改完立即生效并写回 config.json。
+- 背景支持纯黑、图片和 PPT。图片可以调暗化、模糊和缓慢缩放；PPT 选择一次文件后，程序会调用本机的 PowerPoint（或 WPS）把每一页导出成图片，考试还可以单独指定用第几页。
+- 提醒默认关闭。打开后，考试剩余时间经过设定节点时会「叮」一声，可以用内置声音，也可以选自己的 wav 文件。
+- 配置文件在 exe 同目录，没有写权限时放到 %APPDATA%\ExamClock；手改保存后程序会自动重载。
+
+## 使用
+
+1. 安装后双击运行，进入全屏。
+2. 右键 → 设置，在「考试」页添加日期、开始时间、结束时间；「PPT 页」留空表示用外观里的默认页。
+3. 需要换背景就去「外观」页，选择图片或 PPT。
+4. 退出：右键 → 退出。左下、右下的角落按钮是最小化，不是关闭。
+
+考试结束时间必须晚于开始时间。跨午夜的考试请拆成两条（例如 22:00–23:59 和次日 00:00–00:40）。
+
+## 配置
+
+config.json 的完整结构如下，设置界面改的就是这个文件：
+
+```json
+{
+  "version": 1,
+  "exams": [
+    {
+      "id": "math-final",
+      "name": "高等数学（上）",
+      "date": "2026-01-12",
+      "start": "09:00",
+      "end": "11:00",
+      "slide": 3
+    }
+  ],
+  "display": {
+    "scale": 1,
+    "animations": true,
+    "showAuthor": true,
+    "background": {
+      "mode": "color",
+      "color": "#000000",
+      "imagePath": "",
+      "imageDim": 0.35,
+      "imageBlur": 0,
+      "imageZoom": true,
+      "pptPath": "",
+      "pptSlideDefault": 1,
+      "pptDim": 0.42,
+      "pptSlides": [],
+      "pptExportedAt": ""
+    }
+  },
+  "reminder": {
+    "enabled": false,
+    "volume": 0.7,
+    "soundPath": "",
+    "thresholds": [80, 60, 20]
+  },
+  "time": {
+    "ntpServers": ["ntp.aliyun.com", "cn.pool.ntp.org", "time.windows.com"],
+    "httpFallback": true,
+    "syncIntervalMin": 30
+  },
+  "window": { "confirmExit": true }
+}
+```
+
+- `display.scale`：整体缩放，1 为原始大小，设置里可在 75%–135% 之间调。
+- `display.background.mode`：`color` / `image` / `ppt`。
+- `exams[].slide`：这场考试用 PPT 的第几页，省略则用 `pptSlideDefault`。
+- `reminder.thresholds`：剩余百分比节点，默认 80、60、20，同时也是进度条变色的节点。
+- `time.ntpServers`：按顺序尝试，都失败时走 HTTP 时间，再失败用本机时钟。
+
+## PPT 背景
+
+- 需要本机装有 PowerPoint 或 WPS 演示。选择 PPT 后会调用它逐页导出 PNG，缓存到 %APPDATA%\ExamClock\ppt-cache；源文件改动后会按文件指纹重新导出。
+- 导出的是每一页静止时的画面，相当于这一页所有动画播完后的样子，不会逐帧播放 PPT 动画。
+- 幻灯片比例和屏幕不一致时按 cover 方式裁切铺满。
+- 只在选择文件或文件变化时导出，考试进行中切换页码不会重新打开 PowerPoint。
+
+## 从源码构建
+
+需要 Node.js 22+ 和 pnpm。
+
+```bash
+pnpm install
+pnpm dev        # 开发模式
+pnpm build      # 编译到 out/
+pnpm dist       # 打 Windows NSIS 安装包，输出到 release/
+```
+
+网页演示版（GitHub Pages）是同一套界面，只是没有 Electron 的文件和时间接口，会使用内置演示数据：
+
+```bash
+pnpm web:dev
+PAGES_BASE=/ExamClock/ pnpm web:build
+```
+
+## 目录
+
+- `src/main`：Electron 主进程，窗口、NTP 校时、配置读写、PPT 导出。
+- `src/preload`：暴露给渲染进程的接口。
+- `src/renderer`：React 界面，时钟、考试列表、设置面板。
+- `src/shared`：考试状态、时间格式、配色等共用逻辑。
+- `resources/ppt-export.ps1`：调用 PowerPoint COM 导出幻灯片的脚本。
+- `scripts/capture.mjs`：用 Electron 离屏截图，方便改界面时对比。
+
+## 已知限制
+
+- 只支持 Windows。
+- 网页演示版不能读本机时间接口和文件，数据和背景是演示用的。
+- PPT 导出依赖本机 Office 或 WPS，没装的话只能用图片背景。
+
+## 许可
+
+MIT License，见 [LICENSE](LICENSE)。作者 [@ChenyangLT](https://github.com/ChenyangLT)。
