@@ -15,7 +15,7 @@ Windows 10 / 11 · [下载安装包](https://github.com/ChenyangLT/ExamClock/rel
 - 字号、动画、作者署名、背景都能在设置里调，改完立即生效并写回 config.json。
 - 背景支持纯黑、图片和 PPT。图片可以调暗化、模糊和缓慢缩放；PPT 选择一次文件后，程序会调用本机的 PowerPoint（或 WPS）把每一页导出成图片，考试还可以单独指定用第几页。
 - 提醒默认关闭。打开后，考试剩余时间经过设定节点时会「叮」一声，可以用内置声音，也可以选自己的 wav 文件。
-- 配置文件在 exe 同目录，没有写权限时放到 %APPDATA%\ExamClock；手改保存后程序会自动重载。
+- 配置默认保存在 %APPDATA%\ExamClock\config.json；如果 exe 同目录放了一份 config.json，就优先用那份（方便做成便携版）。手改保存后程序会自动重载。
 
 ## 使用
 
