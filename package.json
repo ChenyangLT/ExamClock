@@ -54,8 +54,8 @@
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "typecheck": "tsc --noEmit",
-    "dist": "pnpm build && electron-builder --win nsis --x64",
-    "dist:local": "pnpm build && electron-builder --win nsis --x64 -c.electronDist=node_modules/electron/dist",
+    "dist": "pnpm build && electron-builder --win nsis --x64 --publish never",
+    "dist:local": "pnpm build && electron-builder --win nsis --x64 --publish never -c.electronDist=node_modules/electron/dist",
     "web:dev": "vite --config vite.web.config.ts",
     "web:build": "vite build --config vite.web.config.ts",
     "capture": "node scripts/capture.mjs"
