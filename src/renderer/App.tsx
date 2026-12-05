@@ -11,6 +11,7 @@ import { SessionStrip } from './components/SessionStrip';
 import { SettingsPanel } from './components/SettingsPanel';
 import { desktopApi } from './lib/api';
 import { createDemoConfig } from './lib/demo';
+import { FONT_STACKS } from './lib/fonts';
 import { playDing, unlockAudio } from './lib/sound';
 import { useNow } from './lib/useNow';
 
@@ -201,6 +202,11 @@ export function App() {
 
   const animations = config.display.animations;
   const scale = config.display.scale || 1;
+  const fontStack = FONT_STACKS[config.display.fontFamily] || FONT_STACKS.inter;
+  const themeStyle = {
+    '--ui-font': fontStack,
+    '--clock-weight': String(config.display.clockWeight || 200),
+  } as CSSProperties;
   const zoomStyle: CSSProperties = {
     width: 100 / scale + '%',
     height: 100 / scale + '%',
@@ -213,7 +219,11 @@ export function App() {
   const releasesUrl = 'https://github.com/' + GITHUB_USER + '/' + GITHUB_REPO + '/releases/latest';
 
   return (
-    <div className={'app' + (animations ? '' : ' no-motion') + (demo ? ' is-demo' : '')} onContextMenu={handleContextMenu}>
+    <div
+      className={'app' + (animations ? '' : ' no-motion') + (demo ? ' is-demo' : '')}
+      style={themeStyle}
+      onContextMenu={handleContextMenu}
+    >
       <Background settings={config.display.background} slide={slide} animations={animations} />
 
       <div className="zoom" style={zoomStyle}>

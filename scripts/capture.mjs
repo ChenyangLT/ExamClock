@@ -86,6 +86,8 @@ const config = {
     scale: 1,
     animations: true,
     showAuthor: true,
+    fontFamily: process.env.EXAMCLOCK_FONT || 'inter',
+    clockWeight: Number(process.env.EXAMCLOCK_WEIGHT || 200),
     background: {
       mode: mode === 'ppt' ? 'ppt' : mode === 'image' ? 'image' : 'color',
       color: '#000000',
@@ -116,6 +118,7 @@ const target = join(outDir, process.argv[2] || 'app.png');
 const env = { ...process.env, EXAMCLOCK_CONFIG: configPath, EXAMCLOCK_CAPTURE: target };
 delete env.ELECTRON_RUN_AS_NODE;
 if (mode === 'settings') env.EXAMCLOCK_CAPTURE_TAB = 'settings';
+if (mode === 'display') env.EXAMCLOCK_CAPTURE_TAB = 'display';
 
 const child = spawn(electron, ['.'], { cwd: root, env, stdio: 'inherit' });
 child.on('exit', (code) => {

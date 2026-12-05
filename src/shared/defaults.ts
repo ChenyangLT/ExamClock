@@ -17,6 +17,8 @@ export function createDefaultConfig(): AppConfig {
       scale: 1,
       animations: true,
       showAuthor: true,
+      fontFamily: 'inter',
+      clockWeight: 200,
       background: {
         mode: 'color',
         color: '#000000',

@@ -195,11 +195,17 @@ async function createWindow(): Promise<void> {
     }
     await new Promise((resolve) => setTimeout(resolve, 900));
     console.log('capture time state', JSON.stringify(getTimeState()));
-    if (captureTab === 'settings') {
+    if (captureTab) {
       await win.webContents.executeJavaScript(
         "document.querySelector('.author-gear')?.click(); true",
       );
-      await new Promise((resolve) => setTimeout(resolve, 1600));
+      await new Promise((resolve) => setTimeout(resolve, 1400));
+      if (captureTab === 'display') {
+        await win.webContents.executeJavaScript(
+          "Array.from(document.querySelectorAll('.settings-tab')).find((el) => el.textContent.trim() === '外观')?.click(); true",
+        );
+        await new Promise((resolve) => setTimeout(resolve, 900));
+      }
     }
     const image = await win.webContents.capturePage();
     writeFileSync(capturePath, image.toPNG());

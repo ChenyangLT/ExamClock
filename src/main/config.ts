@@ -3,7 +3,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, unlinkSy
 import { dirname, join } from 'node:path';
 import { CONFIG_VERSION, createDefaultConfig, createExamId } from '@shared/defaults';
 import { parseDateTime } from '@shared/exam';
-import type { AppConfig, ExamEntry } from '@shared/types';
+import type { AppConfig, ClockWeight, ExamEntry, FontFamily } from '@shared/types';
 
 let cached: AppConfig | null = null;
 let cachedPath = '';
@@ -122,13 +122,23 @@ export function sanitizeConfig(input: unknown): AppConfig {
   const modeRaw = pick(background, 'mode');
   const mode = modeRaw === 'image' || modeRaw === 'ppt' || modeRaw === 'color' ? modeRaw : base.display.background.mode;
 
+  const fontRaw = pick(display, 'fontFamily');
+  const fontFamily: FontFamily =
+    fontRaw === 'yahei' || fontRaw === 'dengxian' || fontRaw === 'simhei' || fontRaw === 'simsun' || fontRaw === 'kaiti'
+      ? fontRaw
+      : base.display.fontFamily;
+  const weightRaw = pick(display, 'clockWeight');
+  const clockWeight: ClockWeight = weightRaw === 400 || weightRaw === 700 ? weightRaw : base.display.clockWeight;
+
   const config: AppConfig = {
     version: CONFIG_VERSION,
     exams,
     display: {
-      scale: asNumber(pick(display, 'scale'), base.display.scale, 0.8, 1.25),
+      scale: asNumber(pick(display, 'scale'), base.display.scale, 0.75, 1.35),
       animations: asBoolean(pick(display, 'animations'), base.display.animations),
       showAuthor: asBoolean(pick(display, 'showAuthor'), base.display.showAuthor),
+      fontFamily,
+      clockWeight,
       background: {
         mode,
         color: asHexColor(pick(background, 'color'), base.display.background.color),

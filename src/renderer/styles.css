@@ -20,7 +20,7 @@ body,
 }
 
 body {
-  font-family: 'Inter', 'Microsoft YaHei UI', 'PingFang SC', 'Segoe UI', system-ui, sans-serif;
+  font-family: var(--ui-font, 'Inter', 'Microsoft YaHei UI', 'PingFang SC', 'Segoe UI', system-ui, sans-serif);
   color: var(--ink);
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
@@ -216,7 +216,7 @@ textarea:focus-visible {
   display: flex;
   align-items: baseline;
   font-size: min(21cqw, 33vh);
-  font-weight: 200;
+  font-weight: var(--clock-weight, 200);
   line-height: 0.9;
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
@@ -1050,6 +1050,17 @@ textarea:focus-visible {
 
 .field-stacked .field-control {
   width: 100%;
+}
+
+.font-select {
+  min-width: 168px;
+  padding-right: 28px;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, rgba(255, 255, 255, 0.55) 50%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.55) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
 }
 
 .input {

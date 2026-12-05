@@ -1,5 +1,9 @@
 export type BackgroundMode = 'color' | 'image' | 'ppt';
 
+export type FontFamily = 'inter' | 'yahei' | 'dengxian' | 'simhei' | 'simsun' | 'kaiti';
+
+export type ClockWeight = 200 | 400 | 700;
+
 export interface ExamEntry {
   id: string;
   name: string;
@@ -27,6 +31,8 @@ export interface DisplaySettings {
   scale: number;
   animations: boolean;
   showAuthor: boolean;
+  fontFamily: FontFamily;
+  clockWeight: ClockWeight;
   background: BackgroundSettings;
 }
 

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { AppConfig, AppInfo, BackgroundMode, ExamEntry, PptProgress, TimeState } from '@shared/types';
+import type { AppConfig, AppInfo, BackgroundMode, ClockWeight, ExamEntry, PptProgress, TimeState } from '@shared/types';
 import { createDefaultConfig, cloneConfig, emptyExam, GITHUB_REPO, GITHUB_USER } from '@shared/defaults';
 import { dayKeyOf, parseDateTime } from '@shared/exam';
 import { clamp } from '@shared/format';
 import { desktopApi } from '../lib/api';
+import { FONT_OPTIONS, WEIGHT_OPTIONS } from '../lib/fonts';
 import { playDing, unlockAudio } from '../lib/sound';
 
 type TabId = 'exams' | 'display' | 'reminder' | 'time' | 'about';
@@ -428,6 +429,26 @@ export function SettingsPanel({ open, config, info, time, demo, onClose, onSave,
                 />
                 <Field label="动画效果" hint="数字跳动、呼吸缩放、背景淡入。">
                   <Toggle checked={draft.display.animations} onChange={(value) => update((next) => { next.display.animations = value; })} />
+                </Field>
+                <Field label="字体" hint="使用系统已安装的字体，保存后应用。">
+                  <select
+                    className="input font-select"
+                    value={draft.display.fontFamily}
+                    onChange={(event) => update((next) => { next.display.fontFamily = event.target.value as AppConfig['display']['fontFamily']; })}
+                  >
+                    {FONT_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="时间字重" hint="加粗后远距离大屏更醒目。">
+                  <Segmented
+                    value={String(draft.display.clockWeight)}
+                    options={WEIGHT_OPTIONS.map((option) => ({ value: String(option.value), label: option.label }))}
+                    onChange={(value) => update((next) => { next.display.clockWeight = Number(value) as ClockWeight; })}
+                  />
                 </Field>
                 <Field label="显示作者" hint="在底部显示 GitHub 署名，点击可跳转。">
                   <Toggle checked={draft.display.showAuthor} onChange={(value) => update((next) => { next.display.showAuthor = value; })} />
