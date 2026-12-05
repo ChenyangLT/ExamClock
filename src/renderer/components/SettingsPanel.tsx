@@ -256,6 +256,35 @@ export function SettingsPanel({ open, config, info, time, demo, onClose, onSave,
     });
   };
 
+  const exportConfigFile = async () => {
+    if (!desktopApi) {
+      onToast('网页演示模式没有本地配置文件', 'warn');
+      return;
+    }
+    try {
+      const target = await desktopApi.exportConfig();
+      if (target) onToast('配置已导出', 'success');
+    } catch (reason) {
+      onToast('导出失败：' + String(reason), 'warn');
+    }
+  };
+
+  const importConfigFile = async () => {
+    if (!desktopApi) {
+      onToast('网页演示模式不能读取本地文件', 'warn');
+      return;
+    }
+    try {
+      const imported = await desktopApi.importConfig();
+      if (!imported) return;
+      setDraft(cloneConfig(imported));
+      setError('');
+      onToast('配置已导入，确认后点保存', 'success');
+    } catch (reason) {
+      onToast('导入失败：' + String(reason), 'warn');
+    }
+  };
+
   const runExport = async (path: string) => {
     if (!desktopApi || !path) return;
     setExporting(true);
@@ -742,6 +771,16 @@ export function SettingsPanel({ open, config, info, time, demo, onClose, onSave,
                   <div className="file-row">
                     <button className="ghost-button" type="button" disabled={!desktopApi} onClick={() => desktopApi?.openConfigFolder()}>
                       打开所在文件夹
+                    </button>
+                  </div>
+                </Field>
+                <Field label="导入 / 导出" hint="把考试安排、外观与提醒设置存成 JSON，换电脑或重装时导入即可。">
+                  <div className="file-row">
+                    <button className="ghost-button" type="button" disabled={!desktopApi} onClick={() => void exportConfigFile()}>
+                      导出配置
+                    </button>
+                    <button className="ghost-button" type="button" disabled={!desktopApi} onClick={() => void importConfigFile()}>
+                      导入配置
                     </button>
                   </div>
                 </Field>

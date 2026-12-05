@@ -6,6 +6,8 @@ const api: DesktopApi = {
   platform: process.platform,
   getConfig: () => ipcRenderer.invoke('config:get') as Promise<AppConfig>,
   saveConfig: (config: AppConfig) => ipcRenderer.invoke('config:save', config) as Promise<AppConfig>,
+  exportConfig: () => ipcRenderer.invoke('config:export') as Promise<string | null>,
+  importConfig: () => ipcRenderer.invoke('config:import') as Promise<AppConfig | null>,
   getTimeState: () => ipcRenderer.invoke('time:get') as Promise<TimeState>,
   syncTime: () => ipcRenderer.invoke('time:sync') as Promise<TimeState>,
   onTimeState: (callback: (state: TimeState) => void) => {

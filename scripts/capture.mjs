@@ -119,6 +119,7 @@ const env = { ...process.env, EXAMCLOCK_CONFIG: configPath, EXAMCLOCK_CAPTURE: t
 delete env.ELECTRON_RUN_AS_NODE;
 if (mode === 'settings') env.EXAMCLOCK_CAPTURE_TAB = 'settings';
 if (mode === 'display') env.EXAMCLOCK_CAPTURE_TAB = 'display';
+if (mode === 'about') env.EXAMCLOCK_CAPTURE_TAB = 'about';
 
 const child = spawn(electron, ['.'], { cwd: root, env, stdio: 'inherit' });
 child.on('exit', (code) => {

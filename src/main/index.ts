@@ -11,10 +11,10 @@ import {
 import { existsSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
-import { getConfig, getConfigPath, getDataDir, saveConfig, stopWatching, watchConfigFile } from './config';
+import { getConfig, getConfigPath, getDataDir, sanitizeConfig, saveConfig, stopWatching, watchConfigFile } from './config';
 import { getTimeState, onTimeState, syncTime } from './ntp';
 import { exportPpt } from './ppt';
-import type { AppInfo, FilePickResult } from '@shared/types';
+import type { AppConfig, AppInfo, FilePickResult } from '@shared/types';
 
 app.setName('ExamClock');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
@@ -200,9 +200,10 @@ async function createWindow(): Promise<void> {
         "document.querySelector('.author-gear')?.click(); true",
       );
       await new Promise((resolve) => setTimeout(resolve, 1400));
-      if (captureTab === 'display') {
+      const tabLabel = captureTab === 'display' ? '外观' : captureTab === 'about' ? '关于' : '';
+      if (tabLabel) {
         await win.webContents.executeJavaScript(
-          "Array.from(document.querySelectorAll('.settings-tab')).find((el) => el.textContent.trim() === '外观')?.click(); true",
+          `Array.from(document.querySelectorAll('.settings-tab')).find((el) => el.textContent.trim() === '${tabLabel}')?.click(); true`,
         );
         await new Promise((resolve) => setTimeout(resolve, 900));
       }
@@ -219,6 +220,32 @@ function registerIpc(): void {
     const saved = saveConfig(input);
     scheduleSync();
     return saved;
+  });
+
+  ipcMain.handle('config:export', async () => {
+    const win = mainWindow;
+    const options = {
+      title: '导出配置',
+      defaultPath: join(app.getPath('documents'), 'examclock-config.json'),
+      filters: [{ name: 'JSON 配置', extensions: ['json'] }],
+    };
+    const result = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options);
+    if (result.canceled || !result.filePath) return null;
+    writeFileSync(result.filePath, JSON.stringify(getConfig(), null, 2) + '\n', 'utf-8');
+    return result.filePath;
+  });
+
+  ipcMain.handle('config:import', async (): Promise<AppConfig | null> => {
+    const win = mainWindow;
+    const options = {
+      title: '导入配置',
+      properties: ['openFile' as const],
+      filters: [{ name: 'JSON 配置', extensions: ['json'] }],
+    };
+    const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
+    if (result.canceled || result.filePaths.length === 0) return null;
+    const text = await readFile(result.filePaths[0], 'utf-8');
+    return sanitizeConfig(JSON.parse(text));
   });
 
   ipcMain.handle('time:get', () => getTimeState());

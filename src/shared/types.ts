@@ -102,6 +102,8 @@ export interface DesktopApi {
   isDesktop: boolean;
   platform: string;
   getConfig: () => Promise<AppConfig>;
+  exportConfig: () => Promise<string | null>;
+  importConfig: () => Promise<AppConfig | null>;
   saveConfig: (config: AppConfig) => Promise<AppConfig>;
   getTimeState: () => Promise<TimeState>;
   syncTime: () => Promise<TimeState>;
