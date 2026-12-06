@@ -178,7 +178,18 @@ textarea:focus-visible {
 }
 
 .stage.is-solo .primary {
+  align-items: center;
   padding-right: clamp(0px, 2vw, 32px);
+}
+
+.stage.is-solo .eyebrow,
+.stage.is-solo .date-line {
+  align-self: flex-start;
+}
+
+.stage.is-solo .clock {
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .stage.is-solo .clock-shell {
