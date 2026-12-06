@@ -7,6 +7,7 @@ import { clamp } from '@shared/format';
 import { desktopApi } from '../lib/api';
 import { FONT_OPTIONS, WEIGHT_OPTIONS } from '../lib/fonts';
 import { playDing, unlockAudio } from '../lib/sound';
+import { listVoices, speak } from '../lib/voice';
 
 type TabId = 'exams' | 'display' | 'reminder' | 'time' | 'about';
 
@@ -139,7 +140,19 @@ function normalize(input: AppConfig): AppConfig {
     })
     .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
   next.display.scale = Math.round(clamp(next.display.scale, 0.75, 1.35) * 100) / 100;
+  next.display.clockSize = Math.round(clamp(next.display.clockSize, 0.7, 1.6) * 100) / 100;
+  next.display.examNameSize = Math.round(clamp(next.display.examNameSize, 0.7, 1.6) * 100) / 100;
+  next.display.examMetaSize = Math.round(clamp(next.display.examMetaSize, 0.7, 1.6) * 100) / 100;
+  next.display.uiSize = Math.round(clamp(next.display.uiSize, 0.7, 1.6) * 100) / 100;
+  next.display.dateSize = Math.round(clamp(next.display.dateSize, 0.7, 1.6) * 100) / 100;
   next.reminder.volume = clamp(next.reminder.volume, 0, 1);
+  next.reminder.cueMinutes = next.reminder.cueMinutes
+    .map(Number)
+    .filter((value) => Number.isFinite(value) && value >= 1 && value <= 180)
+    .sort((a, b) => a - b)
+    .filter((value, index, all) => all.indexOf(value) === index)
+    .slice(0, 5);
+  if (next.reminder.cueMinutes.length === 0) next.reminder.cueMinutes = [15, 5];
   next.reminder.thresholds = next.reminder.thresholds
     .map(Number)
     .filter((value) => Number.isFinite(value) && value > 0 && value < 100)
@@ -167,6 +180,7 @@ export function SettingsPanel({ open, config, info, time, demo, onClose, onSave,
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState('');
   const [progress, setProgress] = useState<PptProgress | null>(null);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
 
   useEffect(() => {
     if (open) {
@@ -181,6 +195,14 @@ export function SettingsPanel({ open, config, info, time, demo, onClose, onSave,
   useEffect(() => {
     if (!open || !desktopApi) return;
     return desktopApi.onPptProgress((next) => setProgress(next));
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const read = () => setVoices(listVoices());
+    read();
+    const timer = window.setTimeout(read, 600);
+    return () => window.clearTimeout(timer);
   }, [open]);
 
   useEffect(() => {
@@ -484,6 +506,61 @@ export function SettingsPanel({ open, config, info, time, demo, onClose, onSave,
                 </Field>
               </Section>
 
+              <Section title="分区字号" description="五块文字可以分别放大或缩小。设置窗口本身不跟着变，方便继续调整。">
+                <SliderField
+                  label="时间数字"
+                  value={draft.display.clockSize}
+                  min={0.7}
+                  max={1.6}
+                  step={0.01}
+                  display={Math.round(draft.display.clockSize * 100) + '%'}
+                  onChange={(value) => update((next) => { next.display.clockSize = value; })}
+                />
+                <SliderField
+                  label="考试名称"
+                  hint="右侧列表和左侧进行中考试的标题。"
+                  value={draft.display.examNameSize}
+                  min={0.7}
+                  max={1.6}
+                  step={0.01}
+                  display={Math.round(draft.display.examNameSize * 100) + '%'}
+                  onChange={(value) => update((next) => { next.display.examNameSize = value; })}
+                />
+                <SliderField
+                  label="考试时间与进度"
+                  hint="起止时间、剩余时间、进度条下方的小字。"
+                  value={draft.display.examMetaSize}
+                  min={0.7}
+                  max={1.6}
+                  step={0.01}
+                  display={Math.round(draft.display.examMetaSize * 100) + '%'}
+                  onChange={(value) => update((next) => { next.display.examMetaSize = value; })}
+                />
+                <SliderField
+                  label="日期文字"
+                  hint="大时间上方的「今天 / 12月6日 星期日」。"
+                  value={draft.display.dateSize}
+                  min={0.7}
+                  max={1.6}
+                  step={0.01}
+                  display={Math.round(draft.display.dateSize * 100) + '%'}
+                  onChange={(value) => update((next) => { next.display.dateSize = value; })}
+                />
+                <SliderField
+                  label="界面文字"
+                  hint="顶部小标、面板标题、底部作者等。"
+                  value={draft.display.uiSize}
+                  min={0.7}
+                  max={1.6}
+                  step={0.01}
+                  display={Math.round(draft.display.uiSize * 100) + '%'}
+                  onChange={(value) => update((next) => { next.display.uiSize = value; })}
+                />
+                <Field label="默认收起考试列表" hint="收起后，大时间下方会显示最近两场未考科目，点一下即可展开。">
+                  <Toggle checked={draft.display.panelCollapsed} onChange={(value) => update((next) => { next.display.panelCollapsed = value; })} />
+                </Field>
+              </Section>
+
               <Section title="背景" description="默认纯黑。图片和 PPT 会叠加一层可调的暗化遮罩，保证文字清晰。">
                 <Field label="背景类型">
                   <Segmented
@@ -615,6 +692,44 @@ export function SettingsPanel({ open, config, info, time, demo, onClose, onSave,
                     }}
                   />
                 </Field>
+                <Field label="闪烁提醒" hint="到节点时，大钟和进行中的考试行会渐变发光呼吸约 8 秒。">
+                  <Toggle checked={draft.reminder.flashEnabled} onChange={(value) => update((next) => { next.reminder.flashEnabled = value; })} />
+                </Field>
+                <Field label="语音提醒" hint="用系统语音念出考试名称和剩余时间，默认关闭。">
+                  <Toggle
+                    checked={draft.reminder.voiceEnabled}
+                    onChange={(value) => {
+                      if (value) speak({ text: '语音提醒已开启', voiceName: draft.reminder.voiceName, volume: draft.reminder.volume });
+                      update((next) => { next.reminder.voiceEnabled = value; });
+                    }}
+                  />
+                </Field>
+                <Field label="音色" hint={voices.length > 0 ? '音色来自系统语音库，可先试听。' : '暂未检测到语音库，会使用默认中文音色。'}>
+                  <div className="file-row">
+                    <select
+                      className="input font-select"
+                      value={draft.reminder.voiceName}
+                      onChange={(event) => update((next) => { next.reminder.voiceName = event.target.value; })}
+                    >
+                      <option value="">默认中文音色</option>
+                      {voices
+                        .slice()
+                        .sort((a, b) => Number(b.lang.toLowerCase().startsWith('zh')) - Number(a.lang.toLowerCase().startsWith('zh')))
+                        .map((voice) => (
+                          <option key={voice.name + voice.lang} value={voice.name}>
+                            {voice.name}（{voice.lang}）
+                          </option>
+                        ))}
+                    </select>
+                    <button
+                      className="ghost-button"
+                      type="button"
+                      onClick={() => speak({ text: '考试还有十五分钟开始，请做好准备。', voiceName: draft.reminder.voiceName, volume: draft.reminder.volume })}
+                    >
+                      试听
+                    </button>
+                  </div>
+                </Field>
                 <SliderField
                   label="音量"
                   value={draft.reminder.volume}
@@ -675,6 +790,46 @@ export function SettingsPanel({ open, config, info, time, demo, onClose, onSave,
                     type="button"
                     disabled={draft.reminder.thresholds.length >= 5}
                     onClick={() => update((next) => { next.reminder.thresholds.push(10); })}
+                  >
+                    + 添加节点
+                  </button>
+                </div>
+              </Section>
+
+              <Section title="考前提醒节点" description="按开考前多少分钟计算。跨过节点时提醒一次，适合提前收卷或进场。">
+                <div className="threshold-list">
+                  {draft.reminder.cueMinutes.map((minutes, index) => (
+                    <div className="threshold" key={index}>
+                      <span className="threshold-label">考前</span>
+                      <input
+                        className="input threshold-input"
+                        type="number"
+                        min={1}
+                        max={180}
+                        value={Number.isFinite(minutes) ? String(minutes) : ''}
+                        onChange={(event) => {
+                          const value = Number(event.target.value);
+                          update((next) => {
+                            next.reminder.cueMinutes[index] = Number.isFinite(value) ? value : 0;
+                          });
+                        }}
+                      />
+                      <span className="threshold-label">分钟</span>
+                      <button
+                        className="text-button"
+                        type="button"
+                        onClick={() => update((next) => { next.reminder.cueMinutes.splice(index, 1); })}
+                        disabled={draft.reminder.cueMinutes.length <= 1}
+                      >
+                        移除
+                      </button>
+                    </div>
+                  ))}
+                  <button
+                    className="ghost-button add-exam"
+                    type="button"
+                    disabled={draft.reminder.cueMinutes.length >= 5}
+                    onClick={() => update((next) => { next.reminder.cueMinutes.push(10); })}
                   >
                     + 添加节点
                   </button>

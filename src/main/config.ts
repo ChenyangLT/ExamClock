@@ -130,6 +130,17 @@ export function sanitizeConfig(input: unknown): AppConfig {
   const weightRaw = pick(display, 'clockWeight');
   const clockWeight: ClockWeight = weightRaw === 400 || weightRaw === 700 ? weightRaw : base.display.clockWeight;
 
+  const cueMinutes: number[] = [];
+  const rawCueMinutes = pick(reminder, 'cueMinutes');
+  if (Array.isArray(rawCueMinutes)) {
+    for (const item of rawCueMinutes) {
+      if (typeof item !== 'number' || !Number.isFinite(item)) continue;
+      const value = Math.round(item);
+      if (value >= 1 && value <= 180 && !cueMinutes.includes(value)) cueMinutes.push(value);
+    }
+  }
+  cueMinutes.sort((a, b) => a - b);
+
   const config: AppConfig = {
     version: CONFIG_VERSION,
     exams,
@@ -139,6 +150,12 @@ export function sanitizeConfig(input: unknown): AppConfig {
       showAuthor: asBoolean(pick(display, 'showAuthor'), base.display.showAuthor),
       fontFamily,
       clockWeight,
+      clockSize: asNumber(pick(display, 'clockSize'), base.display.clockSize, 0.7, 1.6),
+      examNameSize: asNumber(pick(display, 'examNameSize'), base.display.examNameSize, 0.7, 1.6),
+      examMetaSize: asNumber(pick(display, 'examMetaSize'), base.display.examMetaSize, 0.7, 1.6),
+      uiSize: asNumber(pick(display, 'uiSize'), base.display.uiSize, 0.7, 1.6),
+      dateSize: asNumber(pick(display, 'dateSize'), base.display.dateSize, 0.7, 1.6),
+      panelCollapsed: asBoolean(pick(display, 'panelCollapsed'), base.display.panelCollapsed),
       background: {
         mode,
         color: asHexColor(pick(background, 'color'), base.display.background.color),
@@ -164,6 +181,10 @@ export function sanitizeConfig(input: unknown): AppConfig {
       volume: asNumber(pick(reminder, 'volume'), base.reminder.volume, 0, 1),
       soundPath: asPath(pick(reminder, 'soundPath')),
       thresholds: thresholds.length > 0 ? thresholds : base.reminder.thresholds,
+      cueMinutes: cueMinutes.length > 0 ? cueMinutes.slice(0, 5) : base.reminder.cueMinutes,
+      flashEnabled: asBoolean(pick(reminder, 'flashEnabled'), base.reminder.flashEnabled),
+      voiceEnabled: asBoolean(pick(reminder, 'voiceEnabled'), base.reminder.voiceEnabled),
+      voiceName: asString(pick(reminder, 'voiceName'), '', 120),
     },
     time: {
       ntpServers: asStringList(pick(time, 'ntpServers'), base.time.ntpServers, 6),

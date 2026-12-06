@@ -195,18 +195,31 @@ async function createWindow(): Promise<void> {
     }
     await new Promise((resolve) => setTimeout(resolve, 900));
     console.log('capture time state', JSON.stringify(getTimeState()));
-    if (captureTab) {
+    if (captureTab && captureTab !== 'flash') {
       await win.webContents.executeJavaScript(
         "document.querySelector('.author-gear')?.click(); true",
       );
       await new Promise((resolve) => setTimeout(resolve, 1400));
-      const tabLabel = captureTab === 'display' ? '外观' : captureTab === 'about' ? '关于' : '';
+      const tabLabel =
+        captureTab === 'display'
+          ? '外观'
+          : captureTab === 'about'
+            ? '关于'
+            : captureTab === 'reminder'
+              ? '提醒'
+              : '';
       if (tabLabel) {
         await win.webContents.executeJavaScript(
           `Array.from(document.querySelectorAll('.settings-tab')).find((el) => el.textContent.trim() === '${tabLabel}')?.click(); true`,
         );
         await new Promise((resolve) => setTimeout(resolve, 900));
       }
+    }
+    if (captureTab === 'flash') {
+      await win.webContents.executeJavaScript(
+        "document.querySelector('.app')?.classList.add('is-flashing'); document.querySelector('.clock-shell')?.classList.add('is-flashing'); document.querySelector('.exam.is-ongoing')?.classList.add('is-flashing'); true",
+      );
+      await new Promise((resolve) => setTimeout(resolve, 550));
     }
     const image = await win.webContents.capturePage();
     writeFileSync(capturePath, image.toPNG());

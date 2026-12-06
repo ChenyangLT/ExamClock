@@ -173,6 +173,18 @@ textarea:focus-visible {
   transform-origin: 0 0;
 }
 
+.stage.is-solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stage.is-solo .primary {
+  padding-right: clamp(0px, 2vw, 32px);
+}
+
+.stage.is-solo .clock-shell {
+  max-width: 1500px;
+}
+
 .stage {
   position: relative;
   width: 100%;
@@ -192,7 +204,7 @@ textarea:focus-visible {
 }
 
 .eyebrow {
-  font-size: clamp(10px, 0.8vw, 12px);
+  font-size: calc(clamp(10px, 0.8vw, 12px) * var(--fs-ui, 1));
   letter-spacing: 0.42em;
   color: rgba(255, 255, 255, 0.32);
   font-weight: 500;
@@ -200,7 +212,7 @@ textarea:focus-visible {
 }
 
 .date-line {
-  font-size: clamp(16px, 1.35vw, 26px);
+  font-size: calc(clamp(18px, 1.5vw, 30px) * var(--fs-date, 1.2));
   color: rgba(255, 255, 255, 0.66);
   letter-spacing: 0.015em;
   margin-bottom: clamp(6px, 1vh, 14px);
@@ -215,7 +227,7 @@ textarea:focus-visible {
 .clock {
   display: flex;
   align-items: baseline;
-  font-size: min(21cqw, 33vh);
+  font-size: calc(min(21cqw, 33vh) * var(--fs-clock, 1));
   font-weight: var(--clock-weight, 200);
   line-height: 0.9;
   letter-spacing: -0.045em;
@@ -264,7 +276,7 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-ui, 1));
   letter-spacing: 0.18em;
   color: rgba(255, 255, 255, 0.55);
   white-space: nowrap;
@@ -283,7 +295,7 @@ textarea:focus-visible {
 }
 
 .session-name {
-  font-size: clamp(18px, 1.5vw, 26px);
+  font-size: calc(clamp(20px, 1.6vw, 28px) * var(--fs-exam-name, 1));
   font-weight: 500;
   letter-spacing: 0.01em;
 }
@@ -296,7 +308,7 @@ textarea:focus-visible {
 }
 
 .session-remain strong {
-  font-size: clamp(20px, 1.9vw, 32px);
+  font-size: calc(clamp(22px, 2vw, 34px) * var(--fs-exam-meta, 1));
   font-weight: 300;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
@@ -311,7 +323,7 @@ textarea:focus-visible {
 
 .progress {
   position: relative;
-  height: 10px;
+  height: calc(11px * var(--fs-exam-meta, 1));
   margin-top: 16px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
@@ -344,7 +356,7 @@ textarea:focus-visible {
   justify-content: space-between;
   gap: 16px;
   margin-top: 12px;
-  font-size: 11.5px;
+  font-size: calc(13px * var(--fs-exam-meta, 1));
   letter-spacing: 0.05em;
   color: rgba(255, 255, 255, 0.42);
   font-variant-numeric: tabular-nums;
@@ -352,7 +364,7 @@ textarea:focus-visible {
 
 .session-upcoming .session-next-time {
   margin-left: auto;
-  font-size: 12px;
+  font-size: calc(12px * var(--fs-exam-meta, 1));
   letter-spacing: 0.08em;
   color: rgba(255, 255, 255, 0.38);
   font-variant-numeric: tabular-nums;
@@ -369,7 +381,7 @@ textarea:focus-visible {
 }
 
 .session-countdown strong {
-  font-size: clamp(26px, 2.6vw, 44px);
+  font-size: calc(clamp(26px, 2.6vw, 44px) * var(--fs-exam-meta, 1));
   font-weight: 200;
   color: #fff;
   letter-spacing: 0.01em;
@@ -385,6 +397,82 @@ textarea:focus-visible {
 
 .session-idle .session-tag {
   color: rgba(255, 255, 255, 0.38);
+}
+
+/* ---------- upcoming mini (collapsed panel) ---------- */
+
+.upcoming-mini {
+  margin-top: clamp(14px, 2vh, 26px);
+  max-width: min(820px, 100%);
+}
+
+.upcoming-mini-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: calc(10.5px * var(--fs-ui, 1));
+  letter-spacing: 0.22em;
+  color: rgba(255, 255, 255, 0.34);
+}
+
+.upcoming-mini-expand {
+  font-size: calc(11px * var(--fs-ui, 1));
+  letter-spacing: 0.06em;
+}
+
+.upcoming-mini-list {
+  margin-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.upcoming-mini-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: clamp(14px, 2vw, 32px);
+  padding: 11px 4px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  transition: background 0.3s ease, padding-left 0.3s ease;
+}
+
+.upcoming-mini-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+  padding-left: 10px;
+}
+
+.upcoming-mini-name {
+  font-size: calc(clamp(16px, 1.2vw, 21px) * var(--fs-exam-name, 1));
+  color: rgba(255, 255, 255, 0.88);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upcoming-mini-time,
+.upcoming-mini-count {
+  font-size: calc(12px * var(--fs-exam-meta, 1));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.upcoming-mini-time {
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.upcoming-mini-count {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* ---------- reminder flash ---------- */
+
+.app.is-flashing .clock-shell .clock {
+  animation: flashClock 1.15s ease-in-out infinite;
+}
+
+.exam.is-ongoing.is-flashing {
+  animation: flashRow 1.15s ease-in-out infinite;
 }
 
 /* ---------- exam panel ---------- */
@@ -411,16 +499,33 @@ textarea:focus-visible {
 }
 
 .panel-kicker {
-  font-size: 10.5px;
+  font-size: calc(10.5px * var(--fs-ui, 1));
   letter-spacing: 0.3em;
   color: rgba(255, 255, 255, 0.38);
 }
 
 .panel-title {
-  font-size: clamp(17px, 1.3vw, 23px);
+  font-size: calc(clamp(17px, 1.3vw, 23px) * var(--fs-ui, 1));
   font-weight: 500;
   letter-spacing: 0.01em;
   margin-top: 7px;
+}
+
+.panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.panel-collapse {
+  border-color: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.panel-collapse:hover {
+  transform: none;
+  color: #fff;
 }
 
 .panel-action {
@@ -515,13 +620,13 @@ textarea:focus-visible {
 }
 
 .day-label {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-ui, 1));
   letter-spacing: 0.22em;
   color: rgba(255, 255, 255, 0.52);
 }
 
 .day-date {
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-ui, 1));
   letter-spacing: 0.04em;
   color: rgba(255, 255, 255, 0.3);
 }
@@ -529,7 +634,7 @@ textarea:focus-visible {
 .exam {
   position: relative;
   display: grid;
-  grid-template-columns: clamp(58px, 4.6vw, 84px) minmax(0, 1fr);
+  grid-template-columns: max-content minmax(0, 1fr);
   gap: clamp(12px, 1.1vw, 20px);
   padding: 13px 14px 14px 16px;
   border-radius: 14px;
@@ -565,19 +670,20 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: clamp(58px, 4.6vw, 84px);
   padding-top: 2px;
   font-variant-numeric: tabular-nums;
 }
 
 .exam-start {
-  font-size: clamp(16px, 1.3vw, 21px);
+  font-size: calc(clamp(17.5px, 1.35vw, 23px) * var(--fs-exam-meta, 1));
   font-weight: 500;
   letter-spacing: 0.01em;
   color: rgba(255, 255, 255, 0.88);
 }
 
 .exam-end {
-  font-size: clamp(10.5px, 0.85vw, 13px);
+  font-size: calc(clamp(11.5px, 0.9vw, 14px) * var(--fs-exam-meta, 1));
   color: rgba(255, 255, 255, 0.34);
   letter-spacing: 0.02em;
 }
@@ -587,7 +693,7 @@ textarea:focus-visible {
 }
 
 .exam-name {
-  font-size: clamp(15px, 1.12vw, 20px);
+  font-size: calc(clamp(17px, 1.2vw, 23px) * var(--fs-exam-name, 1));
   font-weight: 450;
   letter-spacing: 0.005em;
   color: rgba(255, 255, 255, 0.9);
@@ -598,7 +704,7 @@ textarea:focus-visible {
 
 .exam-status {
   margin-top: 5px;
-  font-size: clamp(10.5px, 0.88vw, 13px);
+  font-size: calc(clamp(12px, 0.95vw, 14.5px) * var(--fs-exam-meta, 1));
   letter-spacing: 0.04em;
   color: rgba(255, 255, 255, 0.42);
   transition: color 0.6s ease;
@@ -614,7 +720,7 @@ textarea:focus-visible {
 }
 
 .exam.is-ongoing .exam-start {
-  font-size: clamp(21px, 1.7vw, 28px);
+  font-size: calc(clamp(23px, 1.8vw, 30px) * var(--fs-exam-meta, 1));
   color: #fff;
 }
 
@@ -624,7 +730,7 @@ textarea:focus-visible {
 }
 
 .exam.is-ongoing .exam-name {
-  font-size: clamp(23px, 1.95vw, 33px);
+  font-size: calc(clamp(26px, 2.05vw, 36px) * var(--fs-exam-name, 1));
   font-weight: 500;
   letter-spacing: -0.01em;
   color: #fff;
@@ -632,7 +738,7 @@ textarea:focus-visible {
 
 .exam.is-ongoing .exam-status {
   margin-top: 8px;
-  font-size: 12.5px;
+  font-size: calc(13.5px * var(--fs-exam-meta, 1));
   letter-spacing: 0.06em;
 }
 
@@ -663,7 +769,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-ui, 1));
   letter-spacing: 0.03em;
   color: rgba(255, 255, 255, 0.38);
 }
@@ -717,7 +823,7 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: calc(11px * var(--fs-ui, 1));
   letter-spacing: 0.09em;
   color: rgba(255, 255, 255, 0.28);
   opacity: 0.9;
@@ -1055,12 +1161,19 @@ textarea:focus-visible {
 .font-select {
   min-width: 168px;
   padding-right: 28px;
+  color: rgba(255, 255, 255, 0.92);
+  color-scheme: dark;
   appearance: none;
   background-image: linear-gradient(45deg, transparent 50%, rgba(255, 255, 255, 0.55) 50%),
     linear-gradient(135deg, rgba(255, 255, 255, 0.55) 50%, transparent 50%);
   background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
   background-size: 5px 5px, 5px 5px;
   background-repeat: no-repeat;
+}
+
+.font-select option {
+  background: #17171b;
+  color: #f4f4f6;
 }
 
 .input {
@@ -1530,6 +1643,38 @@ textarea:focus-visible {
 }
 
 /* ---------- keyframes ---------- */
+
+@keyframes flashClock {
+  0%,
+  100% {
+    text-shadow: 0 0 46px rgba(69, 224, 138, 0.18), 0 0 30px rgba(255, 255, 255, 0.06);
+    filter: brightness(1);
+  }
+  35% {
+    text-shadow: 0 0 80px rgba(245, 197, 66, 0.42), 0 0 36px rgba(255, 240, 190, 0.22);
+    filter: brightness(1.08);
+  }
+  70% {
+    text-shadow: 0 0 92px rgba(255, 77, 79, 0.4), 0 0 40px rgba(255, 180, 170, 0.2);
+    filter: brightness(1.04);
+  }
+}
+
+@keyframes flashRow {
+  0%,
+  100% {
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.22), 0 0 0 rgba(69, 224, 138, 0);
+    border-color: rgba(255, 255, 255, 0.11);
+  }
+  35% {
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.22), 0 0 46px rgba(245, 197, 66, 0.28);
+    border-color: rgba(245, 197, 66, 0.4);
+  }
+  70% {
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.22), 0 0 52px rgba(255, 77, 79, 0.25);
+    border-color: rgba(255, 77, 79, 0.38);
+  }
+}
 
 @keyframes appIn {
   from { opacity: 0; }

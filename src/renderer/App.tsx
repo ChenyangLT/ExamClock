@@ -9,11 +9,13 @@ import { Clock } from './components/Clock';
 import { ExamPanel } from './components/ExamPanel';
 import { SessionStrip } from './components/SessionStrip';
 import { SettingsPanel } from './components/SettingsPanel';
+import { UpcomingMini } from './components/UpcomingMini';
 import { desktopApi } from './lib/api';
 import { createDemoConfig } from './lib/demo';
 import { FONT_STACKS } from './lib/fonts';
 import { playDing, unlockAudio } from './lib/sound';
 import { useNow } from './lib/useNow';
+import { speak, warmUpVoices } from './lib/voice';
 
 interface ToastState {
   id: number;
@@ -47,6 +49,7 @@ export function App() {
   const [toast, setToast] = useState<ToastState | null>(null);
   const [webMenu, setWebMenu] = useState<{ x: number; y: number } | null>(null);
   const [demo, setDemo] = useState(false);
+  const [flashUntil, setFlashUntil] = useState(0);
   const now = useNow(250);
   const lastTickRef = useRef<number | null>(null);
   const firedRef = useRef<Set<string>>(new Set());
@@ -90,6 +93,7 @@ export function App() {
   useEffect(() => {
     const unlock = () => unlockAudio();
     window.addEventListener('pointerdown', unlock, { once: true });
+    warmUpVoices();
     return () => window.removeEventListener('pointerdown', unlock);
   }, []);
 
@@ -105,6 +109,7 @@ export function App() {
   }, []);
 
   const currentMs = now + time.offsetMs;
+  const flashing = currentMs < flashUntil;
   const exams = config ? config.exams : [];
   const thresholds = config ? config.reminder.thresholds : [80, 60, 20];
 
@@ -116,25 +121,64 @@ export function App() {
     lastTickRef.current = currentMs;
     if (!config || !config.reminder.enabled || previous === null) return;
     if (currentMs - previous > 6000) return;
+    const reminder = config.reminder;
+    const trigger = (key: string, message: string) => {
+      if (firedRef.current.has(key)) return;
+      firedRef.current.add(key);
+      playDing(reminder.volume, reminder.soundPath);
+      showToast(message, 'warn');
+      if (reminder.flashEnabled) setFlashUntil(currentMs + 8000);
+      if (reminder.voiceEnabled) {
+        speak({ text: message.replace(' · ', '，'), voiceName: reminder.voiceName, volume: reminder.volume });
+      }
+    };
     for (const timing of timings) {
-      if (timing.status !== 'ongoing') continue;
-      const before = remainingRatio(timing, previous) * 100;
-      const after = remainingRatio(timing, currentMs) * 100;
-      if (after > before) continue;
-      for (const raw of config.reminder.thresholds) {
-        const threshold = Number(raw);
-        if (!Number.isFinite(threshold) || threshold <= 0 || threshold >= 100) continue;
-        if (!(before > threshold && after <= threshold)) continue;
-        const key = timing.exam.id + '|' + timing.exam.date + '|' + threshold;
-        if (firedRef.current.has(key)) continue;
-        firedRef.current.add(key);
-        playDing(config.reminder.volume, config.reminder.soundPath);
-        showToast((timing.exam.name || '考试') + ' · 剩余 ' + threshold + '%', 'warn');
+      if (timing.status === 'ongoing') {
+        const before = remainingRatio(timing, previous) * 100;
+        const after = remainingRatio(timing, currentMs) * 100;
+        if (after > before) continue;
+        for (const raw of reminder.thresholds) {
+          const threshold = Number(raw);
+          if (!Number.isFinite(threshold) || threshold <= 0 || threshold >= 100) continue;
+          if (!(before > threshold && after <= threshold)) continue;
+          trigger(
+            timing.exam.id + '|percent|' + timing.exam.date + '|' + threshold,
+            (timing.exam.name || '考试') + ' · 剩余 ' + threshold + '%',
+          );
+        }
+      }
+      if (timing.status === 'upcoming') {
+        const beforeMin = (timing.startMs - previous) / 60000;
+        const afterMin = (timing.startMs - currentMs) / 60000;
+        if (afterMin > beforeMin) continue;
+        for (const raw of reminder.cueMinutes) {
+          const minutes = Number(raw);
+          if (!Number.isFinite(minutes) || minutes <= 0) continue;
+          if (!(beforeMin > minutes && afterMin <= minutes)) continue;
+          trigger(
+            timing.exam.id + '|cue|' + timing.exam.date + '|' + minutes,
+            (timing.exam.name || '考试') + ' · ' + minutes + ' 分钟后开考',
+          );
+        }
       }
     }
   }, [currentMs, config, timings, showToast]);
 
   const openSettings = useCallback(() => setSettingsOpen(true), []);
+
+  const handleTogglePanel = useCallback(() => {
+    setConfig((previous) => {
+      if (!previous) return previous;
+      const next: AppConfig = {
+        ...previous,
+        display: { ...previous.display, panelCollapsed: !previous.display.panelCollapsed },
+      };
+      if (desktopApi) {
+        desktopApi.saveConfig(next).then(setConfig).catch(() => {});
+      }
+      return next;
+    });
+  }, []);
 
   const openUrl = useCallback((url: string) => {
     if (desktopApi) desktopApi.openExternal(url);
@@ -206,6 +250,11 @@ export function App() {
   const themeStyle = {
     '--ui-font': fontStack,
     '--clock-weight': String(config.display.clockWeight || 200),
+    '--fs-clock': String(config.display.clockSize || 1),
+    '--fs-exam-name': String(config.display.examNameSize || 1),
+    '--fs-exam-meta': String(config.display.examMetaSize || 1),
+    '--fs-ui': String(config.display.uiSize || 1),
+    '--fs-date': String(config.display.dateSize || 1.2),
   } as CSSProperties;
   const zoomStyle: CSSProperties = {
     width: 100 / scale + '%',
@@ -220,31 +269,44 @@ export function App() {
 
   return (
     <div
-      className={'app' + (animations ? '' : ' no-motion') + (demo ? ' is-demo' : '')}
+      className={
+        'app' +
+        (animations ? '' : ' no-motion') +
+        (demo ? ' is-demo' : '') +
+        (flashing ? ' is-flashing' : '') +
+        (config.display.panelCollapsed ? ' is-collapsed' : '')
+      }
       style={themeStyle}
       onContextMenu={handleContextMenu}
     >
       <Background settings={config.display.background} slide={slide} animations={animations} />
 
       <div className="zoom" style={zoomStyle}>
-        <div className="stage">
+        <div className={'stage' + (config.display.panelCollapsed ? ' is-solo' : '')}>
           <main className="primary">
             <div className="eyebrow">EXAM CLOCK</div>
             <div className="date-line">{formatDateCN(currentMs)}</div>
-            <div className="clock-shell">
+            <div className={'clock-shell' + (flashing ? ' is-flashing' : '')}>
               <Clock date={new Date(currentMs)} animations={animations} />
             </div>
             <SessionStrip focus={focus} now={currentMs} thresholds={thresholds} onOpenSettings={openSettings} />
+            {config.display.panelCollapsed ? (
+              <UpcomingMini timings={timings} now={currentMs} onExpand={handleTogglePanel} />
+            ) : null}
           </main>
 
-          <ExamPanel
-            timings={timings}
-            now={currentMs}
-            thresholds={thresholds}
-            time={time}
-            demo={demo}
-            onOpenSettings={openSettings}
-          />
+          {config.display.panelCollapsed ? null : (
+            <ExamPanel
+              timings={timings}
+              now={currentMs}
+              thresholds={thresholds}
+              time={time}
+              demo={demo}
+              flashing={flashing}
+              onOpenSettings={openSettings}
+              onCollapse={handleTogglePanel}
+            />
+          )}
         </div>
       </div>
 

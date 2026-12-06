@@ -13,7 +13,9 @@ interface ExamPanelProps {
   thresholds: number[];
   time: TimeState;
   demo: boolean;
+  flashing: boolean;
   onOpenSettings: () => void;
+  onCollapse: () => void;
 }
 
 interface DayGroup {
@@ -66,7 +68,7 @@ function statusLine(timing: ExamTiming, now: number, thresholds: number[]): { te
   return { text: '已结束', color: '' };
 }
 
-export function ExamPanel({ timings, now, thresholds, time, demo, onOpenSettings }: ExamPanelProps) {
+export function ExamPanel({ timings, now, thresholds, time, demo, flashing, onOpenSettings, onCollapse }: ExamPanelProps) {
   const groups = groupByDay(timings, now);
   const total = timings.filter((item) => item.status !== 'finished' || item.dayKey === dayKeyOf(now)).length;
 
@@ -79,9 +81,16 @@ export function ExamPanel({ timings, now, thresholds, time, demo, onOpenSettings
             {groups.length > 0 ? '近期 ' + total + ' 场' : '还没有安排'}
           </div>
         </div>
-        <button className="panel-action" type="button" onClick={onOpenSettings} aria-label="添加考试">
-          <span className="panel-action-icon" />
-        </button>
+        <div className="panel-actions">
+          <button className="panel-action panel-collapse" type="button" onClick={onCollapse} aria-label="收起考试列表" title="收起列表">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            </svg>
+          </button>
+          <button className="panel-action" type="button" onClick={onOpenSettings} aria-label="添加考试">
+            <span className="panel-action-icon" />
+          </button>
+        </div>
       </header>
 
       <div className="panel-scroll">
@@ -107,7 +116,12 @@ export function ExamPanel({ timings, now, thresholds, time, demo, onOpenSettings
                   const name = timing.exam.name || '未命名考试';
                   return (
                     <article
-                      className={'exam' + (isOngoing ? ' is-ongoing' : '') + (timing.status === 'finished' ? ' is-finished' : '')}
+                      className={
+                        'exam' +
+                        (isOngoing ? ' is-ongoing' : '') +
+                        (isOngoing && flashing ? ' is-flashing' : '') +
+                        (timing.status === 'finished' ? ' is-finished' : '')
+                      }
                       key={timing.exam.id}
                       style={isOngoing ? ({ '--ongoing': status.color } as unknown as CSSProperties) : undefined}
                     >

@@ -86,8 +86,8 @@ const config = {
     scale: 1,
     animations: true,
     showAuthor: true,
-    fontFamily: process.env.EXAMCLOCK_FONT || 'inter',
-    clockWeight: Number(process.env.EXAMCLOCK_WEIGHT || 200),
+    fontFamily: process.env.EXAMCLOCK_FONT || 'simhei',
+    clockWeight: Number(process.env.EXAMCLOCK_WEIGHT || 700),
     background: {
       mode: mode === 'ppt' ? 'ppt' : mode === 'image' ? 'image' : 'color',
       color: '#000000',
@@ -101,6 +101,7 @@ const config = {
       pptSlides: mode === 'ppt' ? pptSlides : [],
       pptExportedAt: mode === 'ppt' ? new Date().toISOString() : '',
     },
+    panelCollapsed: mode === 'collapsed',
   },
   reminder: { enabled: false, volume: 0.7, soundPath: '', thresholds: [80, 60, 20] },
   time: {
@@ -120,6 +121,8 @@ delete env.ELECTRON_RUN_AS_NODE;
 if (mode === 'settings') env.EXAMCLOCK_CAPTURE_TAB = 'settings';
 if (mode === 'display') env.EXAMCLOCK_CAPTURE_TAB = 'display';
 if (mode === 'about') env.EXAMCLOCK_CAPTURE_TAB = 'about';
+if (mode === 'reminder') env.EXAMCLOCK_CAPTURE_TAB = 'reminder';
+if (mode === 'flash') env.EXAMCLOCK_CAPTURE_TAB = 'flash';
 
 const child = spawn(electron, ['.'], { cwd: root, env, stdio: 'inherit' });
 child.on('exit', (code) => {

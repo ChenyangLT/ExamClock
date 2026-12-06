@@ -33,6 +33,12 @@ export interface DisplaySettings {
   showAuthor: boolean;
   fontFamily: FontFamily;
   clockWeight: ClockWeight;
+  clockSize: number;
+  examNameSize: number;
+  examMetaSize: number;
+  uiSize: number;
+  dateSize: number;
+  panelCollapsed: boolean;
   background: BackgroundSettings;
 }
 
@@ -41,6 +47,10 @@ export interface ReminderSettings {
   volume: number;
   soundPath: string;
   thresholds: number[];
+  cueMinutes: number[];
+  flashEnabled: boolean;
+  voiceEnabled: boolean;
+  voiceName: string;
 }
 
 export interface TimeSettings {
