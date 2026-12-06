@@ -51,6 +51,8 @@ export function App() {
   const [demo, setDemo] = useState(false);
   const [flashUntil, setFlashUntil] = useState(0);
   const now = useNow(250);
+  const [clockWidth, setClockWidth] = useState(0);
+  const clockRef = useRef<HTMLDivElement | null>(null);
   const lastTickRef = useRef<number | null>(null);
   const firedRef = useRef<Set<string>>(new Set());
 
@@ -163,6 +165,20 @@ export function App() {
       }
     }
   }, [currentMs, config, timings, showToast]);
+
+  useEffect(() => {
+    const el = clockRef.current;
+    if (!el) return;
+    const update = () => setClockWidth(el.getBoundingClientRect().width);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    window.addEventListener('resize', update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [config]);
 
   const openSettings = useCallback(() => setSettingsOpen(true), []);
 
@@ -287,12 +303,17 @@ export function App() {
             <div className="eyebrow">EXAM CLOCK</div>
             <div className="date-line">{formatDateCN(currentMs)}</div>
             <div className={'clock-shell' + (flashing ? ' is-flashing' : '')}>
-              <Clock date={new Date(currentMs)} animations={animations} />
+              <Clock date={new Date(currentMs)} animations={animations} clockRef={clockRef} />
             </div>
-            <SessionStrip focus={focus} now={currentMs} thresholds={thresholds} onOpenSettings={openSettings} />
-            {config.display.panelCollapsed ? (
-              <UpcomingMini timings={timings} now={currentMs} onExpand={handleTogglePanel} />
-            ) : null}
+            <div
+              className="under-clock"
+              style={clockWidth ? ({ '--clock-w': clockWidth + 'px' } as CSSProperties) : undefined}
+            >
+              <SessionStrip focus={focus} now={currentMs} thresholds={thresholds} onOpenSettings={openSettings} />
+              {config.display.panelCollapsed ? (
+                <UpcomingMini timings={timings} now={currentMs} onExpand={handleTogglePanel} />
+              ) : null}
+            </div>
           </main>
 
           {config.display.panelCollapsed ? null : (
